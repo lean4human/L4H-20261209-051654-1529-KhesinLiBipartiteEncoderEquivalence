@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "If one side is empty then bipartiteness forces every adjacency to vanish, so the only endpoint is the empty graph.",
+      "clause": "bipartite-endpoints",
+      "conclusion": "These endpoints supply precisely the input-output adjacency blocks to which the three restricted moves apply.",
+      "definitions": "Fin k and Fin n give the indexed vertices. Sum keeps the two sides disjoint, and SimpleGraph is symmetric and loopless.",
+      "dependencies": "Mathlib's SimpleGraph and IsBipartiteWith encode the graph and the adjacency condition on a specified bipartition.",
+      "hypotheses": "IsBipartiteWith checks the adjacency condition on the indicated sides for each endpoint. The two sides together cover the vertex set.",
+      "nonvacuity": "With one input and one output the graph with its single cross edge satisfies both endpoint tests when used for both G and H.",
+      "quantifiers": "The dimensions are fixed before quantifying over every ordered pair of labelled graphs on the same input and output sets.",
+      "scope_and_credit": "Section 8 describes absence of output edges after Section 7 has removed input edges. The frozen graph extension also allows disconnected, rank-deficient and empty dimensions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "EqvGen includes self equivalence and permits reversing an edge-deletion step, as required by merging classes through undirected disjoint-set unions.",
+      "clause": "operation-generated-class",
+      "conclusion": "Membership of the same graph class is the antecedent of the asserted finite restricted path.",
+      "definitions": "EqvGen closes KhesinLiEncoderStep under reflexivity, symmetry and transitivity on all simple graphs of the given dimensions.",
+      "dependencies": "Relation.EqvGen supplies the least equivalence containing the step relation and transports every normalized graph step to the same class.",
+      "hypotheses": "Bipartiteness is required at G and H. The intermediate graphs of an equivalence derivation may contain input or output edges within their side.",
+      "nonvacuity": "An output swap on two labels yields a pair of distinct bipartite graphs in the same generated class whenever it moves a sole cross edge.",
+      "quantifiers": "One equivalence assertion is required for the ordered pair G,H at their common dimensions before restricted reachability is asserted.",
+      "scope_and_credit": "Section 7 merges by a graph move followed by normalization using the same generators. The implication from the quantum-code equivalence of Definition 6.2 belongs to Conjecture 6.3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A center of degree zero or one has no distinct neighbor pair and local complementation at that center leaves the graph unchanged.",
+      "clause": "local-complementation",
+      "conclusion": "The complement constructor generates the source's operation 1 as a class move.",
+      "definitions": "The XOR formula flips adjacency exactly when both vertices are neighbors of v. Its symmetry and fromRel's loop exclusion give the simple local complement.",
+      "dependencies": "SimpleGraph.fromRel symmetrizes the supplied relation and removes loops. For this XOR formula the relation is already symmetric.",
+      "hypotheses": "Only distinct vertices can form an edge and the center is never its own neighbor. A complement move may begin at any graph in the class.",
+      "nonvacuity": "An output adjacent to two inputs toggles the edge between those inputs, so the constructor permits a nonbipartite intermediate.",
+      "quantifiers": "The center v ranges over all labelled input and output vertices, for each graph at fixed dimensions.",
+      "scope_and_credit": "Definition 2.7 and Conjecture 6.3 operation 1 specify the graph move. Conjecture 8.3 dispenses with it in the restricted sequence.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty side has only the identity permutation. The inverse of each permutation is again admitted on that side.",
+      "clause": "side-permutations",
+      "conclusion": "These two class generators preserve bipartiteness and their identical graph maps are also allowed in the restricted path.",
+      "definitions": "Equiv.sumCongr extends each permutation by the identity on the opposite part. SimpleGraph.map transports both endpoints of each edge.",
+      "dependencies": "Equiv.Perm, Equiv.sumCongr and SimpleGraph.map implement labelled transport by a part-preserving bijection.",
+      "hypotheses": "The same input and output cardinalities persist through every relabelling. The sum type keeps input and output labels distinct.",
+      "nonvacuity": "With one input and two outputs, swapping outputs moves a sole cross edge to the other output.",
+      "quantifiers": "Every permutation of Fin n or Fin k can act on every fixed graph, with the opposite part held pointwise fixed.",
+      "scope_and_credit": "Operations 2 and 3 are listed in Conjecture 6.3 and both occur in the conclusion of Conjecture 8.3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A source row of zeros leaves all entries fixed. With fewer than two input vertices neither move predicate can supply distinct row indices.",
+      "clause": "binary-row-addition",
+      "conclusion": "The graph update realizes Bᵢ ← Bᵢ + Bⱼ while holding all other rows and all same-side edges fixed.",
+      "definitions": "Xor is addition of adjacency bits over F₂. The two cross cases agree by symmetry and the final match arm preserves both within-side adjacency blocks.",
+      "dependencies": "SimpleGraph.fromRel preserves each symmetric off-diagonal adjacency prescribed by the cross cases. The guards on distinct rows are at Target.lean lines 26 and 37.",
+      "hypotheses": "The full and restricted step predicates require i ≠ j, so the row added stays unchanged and the operation is self inverse.",
+      "nonvacuity": "With two inputs both adjacent to a given output, adding one row to the other cancels the destination edge at that output.",
+      "quantifiers": "The source and destination rows are input indices j and i. The update acts on the destination at every output index o.",
+      "scope_and_credit": "The text explaining operation 4 on page 18 specifies modulo two, and Section 8 uses this row addition between bipartite forms.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Selecting an absent edge is an identity move, with the same effect already supplied by reflexivity of the equivalence closure.",
+      "clause": "input-edge-deletion",
+      "conclusion": "The class can merge with the graph obtained by removing the chosen input edge. Symmetry of EqvGen also permits the reverse class relation.",
+      "definitions": "deleteEdges of the singleton symmetric pair of inl vertices deletes exactly that unordered input pair wherever it is an edge.",
+      "dependencies": "SimpleGraph.deleteEdges uses unordered pairs and the inl tags confine the deletion to the input side.",
+      "hypotheses": "The constructor can act on general class intermediates. Simple graphs have no loops, so coincident indices have no effect.",
+      "nonvacuity": "A graph with two adjacent inputs loses that edge under deletion while every cross edge and output edge stays fixed.",
+      "quantifiers": "Two input indices may be selected in every graph at fixed dimensions to specify an unordered candidate edge.",
+      "scope_and_credit": "Conjecture 6.3 operation 5 and the Section 7 renormalization procedure explicitly remove input-input edges.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For an empty output side there are no free output edges to decorate and no extra action needs to be represented.",
+      "clause": "erased-decorations",
+      "conclusion": "The erased sixth operation contributes only identity pairs, which are already included by reflexivity of EqvGen.",
+      "definitions": "The decoration-free graph type records no local gate on any vertex or free output edge. Erasing an operation on these gates gives the same graph.",
+      "dependencies": "The domain of KhesinLiEncoderStep is SimpleGraph on a sum of finite types. It contains no quantum or decoration state.",
+      "hypotheses": "This graph interpretation uses the simplification of Sections 6 and 7 that omits the local Clifford decorations.",
+      "nonvacuity": "Two encoders with a common adjacency graph and different free-output local gates project to the same labelled graph.",
+      "quantifiers": "All states under consideration are labelled graphs of the given dimensions with adjacency as their only encoder data.",
+      "scope_and_credit": "Khesin and Li discuss deleting local Clifford gates in Section 6. The proof credit belongs to the decoration-free graph result of TrureTuring.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The reflexive constructor realizes a sequence of length zero when the two endpoints agree. Identity permutations also exist at degenerate sizes.",
+      "clause": "finite-restricted-path",
+      "conclusion": "Only the three specified moves can occur along the path. Bipartiteness of all intermediate path graphs follows by induction from the initial graph.",
+      "definitions": "The one-step relation is the disjunction of the two side-preserving relabellings and a distinct-row binary addition. ReflTransGen is finite forward reachability.",
+      "dependencies": "Mathlib's Relation.ReflTransGen captures finite composable steps. Frozen khesinLiBipartiteStep matches the pinned upstream BipartiteStep by reduction.",
+      "hypotheses": "Both endpoints are bipartite and EqvGen holds for the five generators. Every permitted restricted move preserves the bipartition.",
+      "nonvacuity": "A sole cross edge can be moved to another output by a single swap. Two equal nonzero rows can also be changed by a single permitted addition.",
+      "quantifiers": "For each pair of bipartite endpoints in the same full class, a finite path from that G to that H is asserted.",
+      "scope_and_credit": "This is the three-move implication of Khesin and Li's Conjecture 8.3 in the frozen graph scope. The TrureTuring result proves the implication for every registered size.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "d5dcd8da27043e8c56e193a48be2b499a06a9d70820aa9d30111acdb4fddc311",
+  "repository": "lean4human/L4H-20261209-051654-1529-KhesinLiBipartiteEncoderEquivalence",
+  "reviewer_operation": "site-review-OnIS-KkD-qrkr8ppJUrfVOsN6hJlFZ3s6T0SYAVCmi8",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The graph reading of Conjecture 8.3 in arXiv:2406.12083v1 p. 23 covers every pair of bipartite forms within a class. Section 8 removes output-output edges from the forms, and Section 7 p. 19 also removes input-input edges and computes classes through graph moves followed by normalization. The graph extension allows arbitrary finite size, labels, rank and connectivity, and includes every such normalized endpoint and its Section 7 class relation. The two permutations and the binary addition on p. 18 preserve that bipartition at every restricted step. The target asserts finite restricted reachability for arbitrary endpoint pairs under the five-move graph equivalence. Its scope and credit expressly concern this graph formulation of the conjecture.",
+  "source_digest": "5fb3001dd5616fe8491090cc6f9cc224217b6ca17886200fcaaae1bfe39dfa11",
+  "target_id": "proposition"
+}

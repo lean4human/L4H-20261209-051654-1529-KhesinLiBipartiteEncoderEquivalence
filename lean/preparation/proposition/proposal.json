@@ -1,0 +1,118 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every pair of natural numbers $k,n$, let $G$ and $H$ be simple graphs on the disjoint union of $k$ labelled input vertices and $n$ labelled output vertices. Suppose both graphs have edges only between inputs and outputs",
+      "id": "bipartite-endpoints",
+      "lean_fragment": "  ∀ k n : ℕ, ∀ G H : SimpleGraph (Fin k ⊕ Fin n),\n    G.IsBipartiteWith {v | v.isLeft} {v | v.isRight} →\n      H.IsBipartiteWith {v | v.isLeft} {v | v.isRight} →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The generated equivalence relation allows each generating move in either direction. Intermediates in this relation may have edges within a side.",
+      "id": "operation-generated-class",
+      "lean_fragment": "      Relation.EqvGen KhesinLiEncoderStep G H →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "local complementation at any vertex (toggle edges between its distinct neighbors)",
+      "id": "local-complementation",
+      "lean_fragment": "  | complement (G : SimpleGraph (Fin k ⊕ Fin n)) (v : Fin k ⊕ Fin n) :\n      KhesinLiEncoderStep G\n        (SimpleGraph.fromRel fun x y => Xor (G.Adj x y) (G.Adj v x ∧ G.Adj v y))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "permutation of the outputs, permutation of the inputs",
+      "id": "side-permutations",
+      "lean_fragment": "  | permuteOutputs (G : SimpleGraph (Fin k ⊕ Fin n)) (σ : Equiv.Perm (Fin n)) :\n      KhesinLiEncoderStep G (G.map (Equiv.sumCongr (Equiv.refl (Fin k)) σ).toEmbedding)\n  | permuteInputs (G : SimpleGraph (Fin k ⊕ Fin n)) (τ : Equiv.Perm (Fin k)) :\n      KhesinLiEncoderStep G (G.map (Equiv.sumCongr τ (Equiv.refl (Fin n))).toEmbedding)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "addition of one input row to a distinct input row modulo two, and deletion of an input–input edge. Row addition leaves the adjacencies within each side fixed.",
+      "id": "binary-row-addition",
+      "lean_fragment": "def khesinLiAddInputRow {k n : ℕ} (G : SimpleGraph (Fin k ⊕ Fin n))\n    (i j : Fin k) : SimpleGraph (Fin k ⊕ Fin n) :=\n  SimpleGraph.fromRel fun x y =>\n    match x, y with\n    | Sum.inl a, Sum.inr o =>\n        if a = i then Xor (G.Adj (Sum.inl i) (Sum.inr o)) (G.Adj (Sum.inl j) (Sum.inr o))\n        else G.Adj x y\n    | Sum.inr o, Sum.inl a =>\n        if a = i then Xor (G.Adj (Sum.inl i) (Sum.inr o)) (G.Adj (Sum.inl j) (Sum.inr o))\n        else G.Adj x y\n    | _, _ => G.Adj x y",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "and deletion of an input–input edge.",
+      "id": "input-edge-deletion",
+      "lean_fragment": "  | removeInputEdge (G : SimpleGraph (Fin k ⊕ Fin n)) (i j : Fin k) :\n      KhesinLiEncoderStep G (G.deleteEdges {s(Sum.inl i, Sum.inl j)})",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Local Clifford decorations are erased, so moves on the decorations have no graph effect.",
+      "id": "erased-decorations",
+      "lean_fragment": "/-- The five graph moves acting on encoders with local Clifford decorations erased. -/\ninductive KhesinLiEncoderStep {k n : ℕ} :\n    SimpleGraph (Fin k ⊕ Fin n) → SimpleGraph (Fin k ⊕ Fin n) → Prop",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Can $G$ be transformed into $H$ by a finite sequence of just output permutations, input permutations, and additions of one input row to a distinct input row in the input–output adjacency matrix over $\\mathbb{F}_2$?",
+      "id": "finite-restricted-path",
+      "lean_fragment": "def khesinLiBipartiteStep {k n : ℕ} (G H : SimpleGraph (Fin k ⊕ Fin n)) : Prop :=\n  (∃ σ : Equiv.Perm (Fin n),\n    H = G.map (Equiv.sumCongr (Equiv.refl (Fin k)) σ).toEmbedding) ∨\n  (∃ τ : Equiv.Perm (Fin k),\n    H = G.map (Equiv.sumCongr τ (Equiv.refl (Fin n))).toEmbedding) ∨\n  (∃ i j : Fin k, i ≠ j ∧ H = khesinLiAddInputRow G i j)\n\n/-- Khesin and Li, Conjecture 8.3 for operation-generated classes of simple graphs. -/\ndef wishpool_target_prop : Prop :=\n  ∀ k n : ℕ, ∀ G H : SimpleGraph (Fin k ⊕ Fin n),\n    G.IsBipartiteWith {v | v.isLeft} {v | v.isRight} →\n      H.IsBipartiteWith {v | v.isLeft} {v | v.isRight} →\n      Relation.EqvGen KhesinLiEncoderStep G H →\n      Relation.ReflTransGen khesinLiBipartiteStep G H",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-4b8150093584f6c5cf34aa055157b1ccf5464ccb",
+  "reading": {
+    "en": {
+      "contribution": "A pair in the same operation-generated class can be joined by part-preserving relabellings and binary row additions. This gives an equivalence test by output relabelling and comparing row spaces over the binary field.",
+      "credit": "Andrey Boris Khesin and Alexander M. Li posed Conjecture 8.3 in arXiv:2406.12083v1 (2024). TrureTuring proved the decoration-free, operation-generated graph formulation at commit 837f9c718ae0607cf45876459311ba4677717d22.",
+      "motivation": "Section 8 seeks simple representatives and tests for encoder classes containing bipartite graphs. Only the binary input-output block remains at such endpoints.",
+      "statement": "For every pair of natural numbers $k,n$, let $G$ and $H$ be simple graphs on the disjoint union of $k$ labelled input vertices and $n$ labelled output vertices. Suppose both graphs have edges only between inputs and outputs and lie in the same class for the equivalence relation generated by the five graph moves below. Can $G$ be transformed into $H$ by a finite sequence of just output permutations, input permutations, and additions of one input row to a distinct input row in the input–output adjacency matrix over $\\mathbb{F}_2$?",
+      "title": "Khesin–Li Conjecture 8.3 on bipartite encoders in operation-generated classes"
+    },
+    "zh": {
+      "contribution": "处于同一图操作等价类的两个二部形式可用输入置换、输出置换与二元行加法连接。因此可通过重标号输出并比较二元行空间来检验此图等价关系。",
+      "credit": "Andrey Boris Khesin 和 Alexander M. Li 在 arXiv:2406.12083v1（2024）提出猜想 8.3。TrureTuring 在提交 837f9c718ae0607cf45876459311ba4677717d22 证明了擦除局部 Clifford 标记后由图操作生成的表述。",
+      "motivation": "论文第 8 节讨论含有二部形式的编码器等价类，希望以更简单的图来比较类内代表元。二部端点由二元输入–输出邻接矩阵确定。",
+      "statement": "对任意自然数 $k,n$，设 $G,H$ 是由 $k$ 个带标号的输入顶点和 $n$ 个带标号的输出顶点组成的同一顶点集上的简单图。设两图的边均只连接输入与输出，且它们在下述五种图操作生成的等价关系下同类。能否仅用输出顶点置换、输入顶点置换和二元行加法，经过有限步把 $G$ 变为 $H$？每次二元行加法都在 $\\mathbb{F}_2$ 上将输入–输出邻接矩阵的一行加到另一不同行。",
+      "title": "Khesin–Li 关于图操作等价类中二部编码器的猜想 8.3"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-051654-1529-KhesinLiBipartiteEncoderEquivalence",
+  "review_scope": {
+    "boundary_cases": "With either side empty all bipartite endpoints agree. With fewer than two inputs no distinct-row addition is possible. A reflexive path covers identical endpoints.",
+    "correspondence": {
+      "conclusion": "There is a finite path from the first endpoint to the second using only the two separate permutations and addition of one input row to another over F₂.",
+      "correspondence": "The Lean type Fin k ⊕ Fin n fixes the two parts. EqvGen expresses undirected class membership, and ReflTransGen gives the finite sequence from G to H. Renormalization in Section 7 uses class generators and therefore implies the frozen equivalence.",
+      "definitions": "Graphs have indexed input and output vertices, with gate decorations erased. Bipartite endpoints have only edges across those two parts. The five graph moves are complementation, the two separate relabellings, binary row addition, and input-edge removal.",
+      "hypotheses": "Fix the two sizes and two bipartite graphs. Class membership is generated by the five operations, with reversals and arbitrary graph intermediates.",
+      "reviewer": "site-review-OnIS-KkD-qrkr8ppJUrfVOsN6hJlFZ3s6T0SYAVCmi8",
+      "scope": "The registered claim extends the Section 7 graph interpretation to all finite dimensions and arbitrary bipartite simple-graph endpoints. The Definition 6.2 to graph-generation implication is the separate completeness direction of Conjecture 6.3.",
+      "source_statement": "Khesin and Li, Equivalence Classes of Quantum Error-Correcting Codes, arXiv:2406.12083v1, Section 8, Conjecture 8.3, p. 23. Section 7 constructs the graph classes on p. 19. Section 6 specifies the generators on pp. 17–19."
+    },
+    "dependencies": "Frozen Target.lean imports Mathlib.Combinatorics.SimpleGraph.Bipartite under Lean 4.35.0 and Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679. The proof adapter uses the fixed TrureTuring declaration at commit 837f9c718ae0607cf45876459311ba4677717d22.",
+    "domains": "All natural k,n and all pairs of finite simple graphs on Fin k ⊕ Fin n. Row arithmetic is the binary field expressed as XOR.",
+    "nonvacuity": "For k=1 and n=2 a graph with one cross edge and its output swap are distinct bipartite endpoints satisfying the class hypothesis and the conclusion.",
+    "preparer": "site-publication-4b8150093584f6c5cf34aa055157b1ccf5464ccb",
+    "reviewer": "site-review-OnIS-KkD-qrkr8ppJUrfVOsN6hJlFZ3s6T0SYAVCmi8",
+    "source_sha256": "5fb3001dd5616fe8491090cc6f9cc224217b6ca17886200fcaaae1bfe39dfa11",
+    "target_digest": "bbf9cb574ba503528c5853989a3a39562b64b3f69dbc773eea85729988eae549"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Andrey Boris Khesin",
+      "Alexander M. Li"
+    ],
+    "locator": "Section 8, Conjecture 8.3, p. 23. Section 7 constructs the classes from the graph moves of Conjecture 6.3. The explanation of operation 4 on p. 18 specifies addition modulo two.",
+    "path": "README.md",
+    "prior_credit": "Khesin and Li proposed Conjecture 8.3. The TrureTuring project proved its operation-generated graph formulation in D5.S3.Quantum.Codes.KhesinLiBipartiteEncoderEquivalence.result at commit 837f9c718ae0607cf45876459311ba4677717d22. The identification with Clifford code equivalence in Definition 6.2 is a separate question.",
+    "revision": "4b8150093584f6c5cf34aa055157b1ccf5464ccb",
+    "sha256": "5fb3001dd5616fe8491090cc6f9cc224217b6ca17886200fcaaae1bfe39dfa11"
+  },
+  "source_digest": "5fb3001dd5616fe8491090cc6f9cc224217b6ca17886200fcaaae1bfe39dfa11",
+  "sources": {
+    "README.md": {
+      "sha256": "5fb3001dd5616fe8491090cc6f9cc224217b6ca17886200fcaaae1bfe39dfa11"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Combinatorics.SimpleGraph.Bipartite\n\n/-- Add input row j to input row i over the binary field. Keep all other adjacencies. -/\ndef khesinLiAddInputRow {k n : ℕ} (G : SimpleGraph (Fin k ⊕ Fin n))\n    (i j : Fin k) : SimpleGraph (Fin k ⊕ Fin n) :=\n  SimpleGraph.fromRel fun x y =>\n    match x, y with\n    | Sum.inl a, Sum.inr o =>\n        if a = i then Xor (G.Adj (Sum.inl i) (Sum.inr o)) (G.Adj (Sum.inl j) (Sum.inr o))\n        else G.Adj x y\n    | Sum.inr o, Sum.inl a =>\n        if a = i then Xor (G.Adj (Sum.inl i) (Sum.inr o)) (G.Adj (Sum.inl j) (Sum.inr o))\n        else G.Adj x y\n    | _, _ => G.Adj x y\n\n/-- The five graph moves acting on encoders with local Clifford decorations erased. -/\ninductive KhesinLiEncoderStep {k n : ℕ} :\n    SimpleGraph (Fin k ⊕ Fin n) → SimpleGraph (Fin k ⊕ Fin n) → Prop\n  | complement (G : SimpleGraph (Fin k ⊕ Fin n)) (v : Fin k ⊕ Fin n) :\n      KhesinLiEncoderStep G\n        (SimpleGraph.fromRel fun x y => Xor (G.Adj x y) (G.Adj v x ∧ G.Adj v y))\n  | permuteOutputs (G : SimpleGraph (Fin k ⊕ Fin n)) (σ : Equiv.Perm (Fin n)) :\n      KhesinLiEncoderStep G (G.map (Equiv.sumCongr (Equiv.refl (Fin k)) σ).toEmbedding)\n  | permuteInputs (G : SimpleGraph (Fin k ⊕ Fin n)) (τ : Equiv.Perm (Fin k)) :\n      KhesinLiEncoderStep G (G.map (Equiv.sumCongr τ (Equiv.refl (Fin n))).toEmbedding)\n  | rowOperation (G : SimpleGraph (Fin k ⊕ Fin n)) (i j : Fin k) (h : i ≠ j) :\n      KhesinLiEncoderStep G (khesinLiAddInputRow G i j)\n  | removeInputEdge (G : SimpleGraph (Fin k ⊕ Fin n)) (i j : Fin k) :\n      KhesinLiEncoderStep G (G.deleteEdges {s(Sum.inl i, Sum.inl j)})\n\n/-- The permitted moves between bipartite forms. -/\ndef khesinLiBipartiteStep {k n : ℕ} (G H : SimpleGraph (Fin k ⊕ Fin n)) : Prop :=\n  (∃ σ : Equiv.Perm (Fin n),\n    H = G.map (Equiv.sumCongr (Equiv.refl (Fin k)) σ).toEmbedding) ∨\n  (∃ τ : Equiv.Perm (Fin k),\n    H = G.map (Equiv.sumCongr τ (Equiv.refl (Fin n))).toEmbedding) ∨\n  (∃ i j : Fin k, i ≠ j ∧ H = khesinLiAddInputRow G i j)\n\n/-- Khesin and Li, Conjecture 8.3 for operation-generated classes of simple graphs. -/\ndef wishpool_target_prop : Prop :=\n  ∀ k n : ℕ, ∀ G H : SimpleGraph (Fin k ⊕ Fin n),\n    G.IsBipartiteWith {v | v.isLeft} {v | v.isRight} →\n      H.IsBipartiteWith {v | v.isLeft} {v | v.isRight} →\n      Relation.EqvGen KhesinLiEncoderStep G H →\n      Relation.ReflTransGen khesinLiBipartiteStep G H\n",
+    "state": "preparing",
+    "target_digest": "bbf9cb574ba503528c5853989a3a39562b64b3f69dbc773eea85729988eae549"
+  },
+  "target_id": "proposition"
+}
